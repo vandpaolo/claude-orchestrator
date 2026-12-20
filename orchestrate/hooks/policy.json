@@ -1,0 +1,42 @@
+{
+  "read_roots": [
+    "{project}",
+    "{skills}",
+    "{agent_vault}"
+  ],
+  "always_tools": ["Read", "Grep", "Glob", "Skill", "ToolSearch"],
+  "roles": {
+    "manager": {
+      "tools": ["Agent", "Write", "Edit", "TodoWrite", "AskUserQuestion", "Bash"],
+      "write": ["{run}/brief.md", "{run}/plan.md", "{run}/log.tsv", "{run}/digest.md"],
+      "bash": ["new-run", "land", "end-run"],
+      "agents": ["orch-researcher", "orch-experimenter", "orch-critic"]
+    },
+    "orch-researcher": {
+      "tools": ["Write", "WebSearch", "WebFetch", "Bash"],
+      "write": ["{run}/shards/"],
+      "bash": ["fetch"]
+    },
+    "orch-experimenter": {
+      "tools": ["Write", "Edit", "Bash"],
+      "write": ["{run}/code/", "{run}/shards/"],
+      "bash": ["run"]
+    },
+    "orch-critic": {
+      "tools": ["Write", "mcp__claude-review__*"],
+      "write": ["{run}/verdicts/"],
+      "bash": []
+    }
+  },
+  "no_run": {
+    "tools": ["TodoWrite", "AskUserQuestion", "Bash"],
+    "bash": ["new-run"]
+  },
+  "bash_forms": {
+    "new-run": "bash ~/\\.claude/skills/orchestrate/new-run\\.sh [a-z0-9][a-z0-9-]{0,39}",
+    "land": "bash ~/\\.claude/skills/orchestrate/land\\.sh",
+    "end-run": "bash ~/\\.claude/skills/orchestrate/end-run\\.sh",
+    "fetch": "bash ~/\\.claude/skills/orchestrate/docker/fetch\\.sh (https://[^\\s']+|'https://[^']+') [A-Za-z0-9._-]{1,80}",
+    "run": "bash ~/\\.claude/skills/orchestrate/docker/run\\.sh [^\\s']+ -- \\S.*"
+  }
+}

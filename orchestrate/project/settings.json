@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": ["Read", "Grep", "Glob", "Skill", "WebSearch", "WebFetch",
+              "Bash(bash ~/.claude/skills/orchestrate/new-run.sh:*)",
+              "Bash(bash ~/.claude/skills/orchestrate/end-run.sh)",
+              "Bash(bash ~/.claude/skills/orchestrate/land.sh)",
+              "Bash(bash ~/.claude/skills/orchestrate/docker/run.sh:*)",
+              "Bash(bash ~/.claude/skills/orchestrate/docker/fetch.sh:*)"],
+    "deny": ["Bash(sudo:*)", "Bash(git push:*)", "Bash(git reset --hard:*)"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["bash ~/.claude/skills/orchestrate/docker/run.sh *",
+                         "bash ~/.claude/skills/orchestrate/docker/fetch.sh *",
+                         "bash ~/.claude/skills/orchestrate/land.sh"],
+    "filesystem": {
+      "denyRead": ["~/", "/mnt/c"],
+      "allowRead": [".", "~/.claude/skills/", "~/.claude/shell-snapshots/",
+                    "{skill}"]
+    },
+    "network": {"allowedDomains": []}
+  },
+  "hooks": {
+    "PreToolUse": [
+      {"matcher": "*", "hooks": [{"type": "command",
+        "command": "python3 \"$HOME/.claude/skills/orchestrate/hooks/guard.py\""}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "*", "hooks": [{"type": "command",
+        "command": "python3 \"$HOME/.claude/skills/orchestrate/hooks/log_event.py\""}]}
+    ]
+  }
+}
