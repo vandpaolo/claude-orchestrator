@@ -1,0 +1,35 @@
+# Local run: devtools has no outbound network; a socat proxy is the only way in.
+# Start: docker compose -f local/compose.yml up -d   Open: http://localhost:3456
+name: claude-devtools
+
+services:
+  devtools:
+    build: ..
+    image: claude-devtools:local
+    restart: unless-stopped   # back up whenever WSL/Docker starts
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [inner]
+    volumes:
+      # Transcripts and subagents only; no credentials or settings.
+      - ${HOME}/.claude/projects:/data/.claude/projects:ro
+      - state:/data/state
+    environment:
+      CLAUDE_ROOT: /data/.claude
+      CLAUDE_DEVTOOLS_CONFIG_PATH: /data/state/claude-devtools-config.json
+
+  proxy:
+    image: alpine/socat:latest
+    restart: unless-stopped
+    command: TCP-LISTEN:3456,fork,reuseaddr TCP:devtools:3456
+    read_only: true
+    ports: ["127.0.0.1:3456:3456"]
+    networks: [inner, edge]
+    depends_on: [devtools]
+
+networks:
+  inner: { internal: true }   # no route out
+  edge: {}                    # proxy only, for the published port
+
+volumes:
+  state: {}
